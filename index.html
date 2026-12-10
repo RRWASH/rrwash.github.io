@@ -173,7 +173,7 @@ function enter(){$("#auth").hidden=true;$("#app").hidden=false;fill();navBuild()
 function sub(){var C=F.collection,Q=F.query,W=F.where,err=function(e){toast("Bağlantı xətası: "+e.code)};
 F.onSnapshot(Q(C(db,"slots"),W("date",">=",dk(new Date()))),function(s){slots=s.docs.map(function(d){return d.data()});drawSlots();drawSv()},err);
 F.onSnapshot(Q(C(db,"bookings"),W("uid","==",me.uid)),function(s){myBk=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(!$("#p1").hidden)drawBk()},err);
-F.onSnapshot(Q(C(db,"board"),F.orderBy("pts","desc"),F.limit(10)),function(s){board=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(!$("#p3").hidden)drawBn()},err);
+F.onSnapshot(Q(C(db,"board"),F.orderBy("pts","desc"),F.limit(5)),function(s){board=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(!$("#p3").hidden)drawBn()},err);
 F.onSnapshot(F.doc(db,"board",me.uid),function(d){myPts=d.exists()?d.data().pts:0;if(!$("#p3").hidden)drawBn();if(!$("#p2").hidden)drawPf()},err);
 if(isAdm)F.onSnapshot(C(db,"bookings"),function(s){allBk=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(!$("#p5").hidden)drawAdm()},err)}
 
@@ -204,7 +204,7 @@ var NOTIFY_URL="https://rrwash.nicatm1509.workers.dev/notify";
 async function notify(id,w){try{var t=await me.getIdToken();await fetch(w?NOTIFY_URL.replace("/notify","/"+w):NOTIFY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:t,id:id})})}catch(e){}}
 function card(b,adm){return"<div class=\"card\"><div class=\"top\"><b>"+b.date.split("-").reverse().join(".")+" · "+b.time+"</b><span class=\"st "+b.st+"\">"+ST[b.st]+"</span></div><div style=\"margin-top:6px\">"+b.sv.map(function(i){return SV[i-1].n}).join(", ")+"</div><div class=\"mu\">"+esc(b.n)+" · "+esc(b.p)+(b.c?" · "+esc(b.c):"")+"</div><div class=\"mu\">"+b.tot+" AZN · "+b.dur+" dəq</div>"+((b.st==="w"||b.st==="c")?"<div class=\"acts\">"+(adm?(b.st==="w"?"<button class=\"x\" onclick=\"ok('"+b.id+"')\">Təsdiq</button>":"<button class=\"x\" onclick=\"done('"+b.id+"')\">Tamamlandı</button>"):"")+"<button class=\"x\" onclick=\"cx('"+b.id+"')\">Ləğv et</button></div>":"")+"</div>"}
 function drawBk(){var l=myBk.slice().sort(function(a,b){return(b.date+b.time).localeCompare(a.date+a.time)});
-$("#p1").innerHTML="<h2>Növbələrim</h2>"+(l.length?l.map(function(b){return card(b,0)}).join(""):"<div class=\"card mu\">Hələ növbəniz yoxdur. Xidmətlər bölməsindən növbə alın.</div>")}
+var act=l.some(function(b){return b.st==="w"||b.st==="c"});$("#p1").innerHTML="<h2>Növbələrim</h2>"+(act?"":"<div class=\"card mu\">Aktiv növbəniz yoxdur. Xidmətlər bölməsindən növbə alın.</div>")+l.map(function(b){return card(b,0)}).join("")}
 async function cx(id){var bt=F.writeBatch(db);bt.update(F.doc(db,"bookings",id),{st:"x"});bt.delete(F.doc(db,"slots",id));try{await bt.commit();notify(id,"cancelled");toast("Növbə ləğv edildi")}catch(x){toast("Alınmadı: "+x.code)}}
 async function ok(id){try{await F.updateDoc(F.doc(db,"bookings",id),{st:"c"})}catch(x){toast("Alınmadı: "+x.code)}}
 async function done(id){var b=allBk.filter(function(x){return x.id===id})[0];if(!b)return;var pts=b.sv.reduce(function(s,i){return s+SV[i-1].p},0),bt=F.writeBatch(db);
