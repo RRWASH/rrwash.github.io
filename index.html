@@ -6,6 +6,7 @@
 <meta name="claude:search" content="RRWASH avtoyuma tətbiqi: xidmətlər, onlayn növbə, şəxsi kabinet, bal və bonus sistemi. Qırmızı-qara tema, 5 bölmə, telefonun ana ekranına əlavə oluna bilir. Car wash booking app, loyalty points.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
+<link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RRWASH">
@@ -66,10 +67,12 @@ nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;st
 .er{color:var(--red2);font-size:14px;margin-top:8px;min-height:20px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#fff;color:#000;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:90%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#inst{display:flex;align-items:center;gap:10px;background:#1c1012;border-bottom:1px solid var(--red);padding:10px 14px}#inst b{flex:1;font-size:14px;font-weight:600}#inst button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}#inst .xx{background:none;color:var(--mu);padding:6px 8px;font-size:18px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<div id="inst" hidden><b id="itx">📲 Tətbiq kimi yüklə</b><button id="ibt" onclick="inst()">Yüklə</button><button class="xx" onclick="instX()">✕</button></div>
 <div id="auth" hidden>
 <img class="lg" alt="RRWASH">
 <div class="tabs"><button class="chip on" id="tl" onclick="am(0)">Giriş</button><button class="chip" id="tr" onclick="am(1)">Qeydiyyat</button></div>
@@ -233,8 +236,18 @@ if(i===1)drawBk();if(i===2)drawPf();if(i===3)drawBn();if(i===5)drawAdm();window.
 /* PWA */
 try{var l1=document.createElement("link");l1.rel="apple-touch-icon";l1.href=ICON;document.head.appendChild(l1);
 var l2=document.createElement("link");l2.rel="icon";l2.href=ICON;document.head.appendChild(l2);
-var mf={name:"RRWASH",short_name:"RRWASH",start_url:location.href.split("#")[0],display:"standalone",background_color:"#0b0b0b",theme_color:"#0b0b0b",icons:[{src:ICON,sizes:"512x512",type:"image/png"}]};
-var l3=document.createElement("link");l3.rel="manifest";l3.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:"application/manifest+json"}));document.head.appendChild(l3)}catch(e){}
+}catch(e){}
+
+/* Tətbiq kimi yüklə */
+var dp=null,standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function instShow(t,b){var e=$("#inst");try{if(localStorage.getItem("instX"))return}catch(x){}$("#itx").textContent=t;$("#ibt").textContent=b;e.hidden=false}
+function instX(){$("#inst").hidden=true;try{localStorage.setItem("instX","1")}catch(x){}}
+async function inst(){if(dp){dp.prompt();try{await dp.userChoice}catch(x){}dp=null;$("#inst").hidden=true;return}
+if(ios){alert("Safari-də: aşağıdakı Paylaş (⬆) düyməsinə basın, sonra «Ana ekrana əlavə et» seçin.\n\nChrome-da: yuxarıdakı Paylaş düyməsi → «Ana ekrana əlavə et».")}}
+if(!standalone){window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;instShow("📲 RRWASH-ı tətbiq kimi yüklə","Yüklə")});
+if(ios)instShow("📲 Ana ekrana əlavə et","Necə?")}
+window.addEventListener("appinstalled",function(){$("#inst").hidden=true});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 
 drawSv();drawDays();drawSlots();fillSel("br","md","mx");
 </script>
