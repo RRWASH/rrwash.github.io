@@ -194,13 +194,15 @@ if(!/^\+994\d{9}$/.test(p)){toast("Nömrə +994 ilə başlamalı və 9 rəqəm o
 if(taken(date,time)){toast("Bu saat artıq doludur");drawSlots();return}
 var ref=F.doc(F.collection(db,"bookings")),b={uid:me.uid,sv:sel.slice(),date:date,time:time,dur:dur(sel),n:n,p:p,c:$("#bc").value.trim(),tot:total(),st:"w",at:Date.now()},bt=F.writeBatch(db);
 bt.set(ref,b);bt.set(F.doc(db,"slots",ref.id),{uid:me.uid,date:date,time:time,dur:b.dur});
-try{await bt.commit();sel=[];time=null;drawSv();drawSlots();show(1);toast("Növbəniz qeydə alındı ✓")}catch(x){toast("Alınmadı: "+x.code)}}
+try{await bt.commit();notify(ref.id);sel=[];time=null;drawSv();drawSlots();show(1);toast("Növbəniz qeydə alındı ✓")}catch(x){toast("Alınmadı: "+x.code)}}
 
 /* Növbələr */
+var NOTIFY_URL="https://rrwash.nicatm1509.workers.dev/notify";
+async function notify(id,w){try{var t=await me.getIdToken();await fetch(w?NOTIFY_URL.replace("/notify","/"+w):NOTIFY_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:t,id:id})})}catch(e){}}
 function card(b,adm){return"<div class=\"card\"><div class=\"top\"><b>"+b.date.split("-").reverse().join(".")+" · "+b.time+"</b><span class=\"st "+b.st+"\">"+ST[b.st]+"</span></div><div style=\"margin-top:6px\">"+b.sv.map(function(i){return SV[i-1].n}).join(", ")+"</div><div class=\"mu\">"+esc(b.n)+" · "+esc(b.p)+(b.c?" · "+esc(b.c):"")+"</div><div class=\"mu\">"+b.tot+" AZN · "+b.dur+" dəq</div>"+((b.st==="w"||b.st==="c")?"<div class=\"acts\">"+(adm?(b.st==="w"?"<button class=\"x\" onclick=\"ok('"+b.id+"')\">Təsdiq</button>":"<button class=\"x\" onclick=\"done('"+b.id+"')\">Tamamlandı</button>"):"")+"<button class=\"x\" onclick=\"cx('"+b.id+"')\">Ləğv et</button></div>":"")+"</div>"}
 function drawBk(){var l=myBk.slice().sort(function(a,b){return(b.date+b.time).localeCompare(a.date+a.time)});
 $("#p1").innerHTML="<h2>Növbələrim</h2>"+(l.length?l.map(function(b){return card(b,0)}).join(""):"<div class=\"card mu\">Hələ növbəniz yoxdur. Xidmətlər bölməsindən növbə alın.</div>")}
-async function cx(id){var bt=F.writeBatch(db);bt.update(F.doc(db,"bookings",id),{st:"x"});bt.delete(F.doc(db,"slots",id));try{await bt.commit();toast("Növbə ləğv edildi")}catch(x){toast("Alınmadı: "+x.code)}}
+async function cx(id){var bt=F.writeBatch(db);bt.update(F.doc(db,"bookings",id),{st:"x"});bt.delete(F.doc(db,"slots",id));try{await bt.commit();notify(id,"cancelled");toast("Növbə ləğv edildi")}catch(x){toast("Alınmadı: "+x.code)}}
 async function ok(id){try{await F.updateDoc(F.doc(db,"bookings",id),{st:"c"})}catch(x){toast("Alınmadı: "+x.code)}}
 async function done(id){var b=allBk.filter(function(x){return x.id===id})[0];if(!b)return;var pts=b.sv.reduce(function(s,i){return s+SV[i-1].p},0),bt=F.writeBatch(db);
 bt.update(F.doc(db,"bookings",id),{st:"d"});bt.update(F.doc(db,"board",b.uid),{pts:F.increment(pts)});try{await bt.commit();toast(pts+" xal verildi ✓")}catch(x){toast("Alınmadı: "+x.code)}}
